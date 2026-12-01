@@ -1054,6 +1054,7 @@ namespace openHistorian
                 if (string.IsNullOrWhiteSpace(actionAdapter.ConnectionString))
                     actionAdapter.ConnectionString =
                         $"FileName={DefaultGrafanaServerPath}; " +
+                        "Arguments=server; " +
                         "WorkingDirectory=Grafana; " +
                         "ForceKillOnDispose=True; " +
                         "ProcessOutputAsLogMessages=True; " +
