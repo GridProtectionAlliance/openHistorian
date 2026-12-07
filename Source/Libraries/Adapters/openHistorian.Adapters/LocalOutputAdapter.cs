@@ -1039,6 +1039,9 @@ public class LocalOutputAdapter : OutputAdapterBase
     // directories. Used to scope reduction operations to written files and skip attached/non-write folders.
     private static bool FilePathTargetsArchiveDirectories(string fileName, string[] normalizedArchiveDirectories)
     {
+        if (string.IsNullOrWhiteSpace(fileName))
+            return false;
+
         // Normalize file path: absolute, trimmed
         string filePath = Path.GetFullPath(fileName);
 
