@@ -700,11 +700,23 @@ namespace openHistorian
                 DataTable deviceGroupMeasurements = activeMeasurements.Clone();
                 deviceGroupMeasurements.TableName = DeviceGroupMeasurementsTableName;
 
+                // Clone carries over the ActiveMeasurements primary key on SignalID, and any other unique
+                // constraints. A device can be a member of multiple device groups, so the same measurement
+                // can appear once per group: drop the inherited key and constraints before adding rows
+                deviceGroupMeasurements.PrimaryKey = null;
+                deviceGroupMeasurements.Constraints.Clear();
+
                 // Append device group specific columns
                 deviceGroupMeasurements.Columns.Add(new DataColumn("DeviceGroup", typeof(string)));
                 deviceGroupMeasurements.Columns.Add(new DataColumn("DeviceGroupName", typeof(string)));
                 deviceGroupMeasurements.Columns.Add(new DataColumn("DeviceGroupID", typeof(int)));
                 deviceGroupMeasurements.Columns.Add(new DataColumn("DeviceGroupClass", typeof(string)));
+
+                // Rows are unique per measurement per device group
+                DataColumn signalIDColumn = deviceGroupMeasurements.Columns["SignalID"];
+
+                if (signalIDColumn is not null)
+                    deviceGroupMeasurements.PrimaryKey = new[] { signalIDColumn, deviceGroupMeasurements.Columns["DeviceGroupID"] };
 
                 int deviceGroupAcronymIndex = deviceGroupMeasurements.Columns["DeviceGroup"].Ordinal;
                 int deviceGroupNameIndex = deviceGroupMeasurements.Columns["DeviceGroupName"].Ordinal;
@@ -774,7 +786,7 @@ namespace openHistorian
             }
             catch (Exception ex)
             {
-                DisplayStatusMessage($"Unable to inject \"{DeviceGroupMeasurementsTableName}\" selection metadata table during configuration dataset propagation due to exception: {0}", UpdateType.Alarm, ex.Message);
+                DisplayStatusMessage($"Unable to inject \"{DeviceGroupMeasurementsTableName}\" selection metadata table during configuration dataset propagation due to exception: {ex.Message}", UpdateType.Alarm);
                 LogException(ex);
             }
 
