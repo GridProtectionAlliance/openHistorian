@@ -3074,6 +3074,19 @@
             <param name="key">Name of the isolated storage to read from.</param>
             <returns>Object from the isolated storage.</returns>
         </member>
+        <member name="M:GSF.TimeSeries.UI.IsolatedStorageManager.TryReadDoubleFromIsolatedStorage(System.String,System.Double@)">
+            <summary>
+            Attempts to read a floating-point value from isolated storage.
+            </summary>
+            <param name="key">Name of the isolated storage to read from.</param>
+            <param name="value">Value read from the isolated storage.</param>
+            <returns><c>true</c> if value was successfully read; otherwise, <c>false</c>.</returns>
+            <remarks>
+            Older settings may use a decimal comma even after the regional format changes. Thousands separators
+            are not allowed since these could be confused with a decimal separator from another culture, e.g., reading
+            "7.5" as "75" where period is the thousands separator.
+            </remarks>
+        </member>
         <member name="M:GSF.TimeSeries.UI.IsolatedStorageManager.SettingExists(System.String)">
             <summary>
             Determines if isolated storage setting exists.
